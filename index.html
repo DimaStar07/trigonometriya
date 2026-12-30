@@ -1,0 +1,54 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Тригонометрия — тренажёр</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#FBFAF6;color:#17262D}
+header{padding:26px 20px 12px;border-bottom:1px solid #E4E0D6}h1{margin:0 0 6px;font-size:26px}.sub{color:#5b6b73;font-size:14px}
+main{max-width:900px;margin:0 auto;padding:18px}
+h2{font-size:20px;margin:24px 0 10px;color:#17697F}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border:1px solid #E4E0D6;background:#fff;border-radius:10px;padding:7px 12px}
+button:hover{border-color:#B8471C;color:#B8471C}button.on{background:#17262D;color:#fff;border-color:#17262D}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #E4E0D6;padding:6px 10px;text-align:center;font-size:15px}th{background:#f4f2ec}
+.card{background:#fff;border:1px solid #E4E0D6;border-radius:12px;padding:14px;margin-bottom:10px}
+.q{font-size:15px;margin-bottom:8px}.opts{display:flex;flex-direction:column;gap:6px}.opts button{text-align:left}
+.fb{font-size:14px;margin-top:8px;display:none;background:#f4f2ec;border-radius:8px;padding:8px 10px}.fb.show{display:block}
+.ok{color:#2E7D5B;font-weight:600}.bad{color:#B8471C;font-weight:600}
+canvas{display:block;margin:0 auto;background:#fff;border:1px solid #E4E0D6;border-radius:12px}</style></head>
+<body><header><h1>Тригонометрия — тренажёр</h1><div class="sub">Замечательные углы, единичная окружность, проверка значений sin/cos.</div></header>
+<main><div class="tabs" id="tabs"></div><div id="content"></div></main>
+<script>
+var ANG=[[0,0,1,0,"0°"],[30,0.5,0.866,0,"30° (π/6)"],[45,0.707,0.707,0,"45° (π/4)"],[60,0.866,0.5,0,"60° (π/3)"],[90,1,0,0,"90° (π/2)"]];
+var TEST=[
+ {q:'Чему равен sin 30°?',opts:['0,5','0,707','0,866','1'],ans:0,why:'sin 30° = 1/2 = 0,5.'},
+ {q:'Чему равен cos 60°?',opts:['0,5','0,707','0,866','0'],ans:0,why:'cos 60° = 1/2 = 0,5 (cos 60° = sin 30°).'},
+ {q:'Чему равен sin 45°?',opts:['0,5','0,707','0,866','0'],ans:1,why:'sin 45° = √2/2 ≈ 0,707.'},
+ {q:'Чему равен cos 0°?',opts:['0','0,5','1','0,707'],ans:2,why:'cos 0° = 1.'},
+ {q:'Чему равен sin 90°?',opts:['0','0,5','1','0,866'],ans:2,why:'sin 90° = 1.'},
+ {q:'Чему равен cos 90°?',opts:['0','0,5','1','0,707'],ans:0,why:'cos 90° = 0.'}
+];
+var tabs=document.getElementById('tabs'),content=document.getElementById('content');
+var tabsData=['Таблица','Окружность','Тест'];var cur=0;
+function renderTabs(){tabs.innerHTML='';tabsData.forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.className=(i===cur?'on':'');b.onclick=function(){cur=i;render();};tabs.appendChild(b);});}
+function render(){renderTabs();var c=content;c.innerHTML='';
+ if(cur===0){var d=document.createElement('div');d.innerHTML='<h2>Замечательные углы</h2><table><tr><th>Угол</th><th>sin α</th><th>cos α</th></tr>';
+  ANG.forEach(function(a){d.innerHTML+='<tr><td>'+a[4]+'</td><td>'+a[1]+'</td><td>'+a[2]+'</td></tr>';});
+  d.innerHTML+='</table><div class="card" style="margin-top:12px"><b>Запомни:</b> sin 30° = 1/2, sin 45° = √2/2, sin 60° = √3/2. Остальное — через единичную окружность.</div>';c.appendChild(d);}
+ else if(cur===1){var d=document.createElement('div');d.innerHTML='<h2>Единичная окружность</h2>';
+  var cv=document.createElement('canvas');cv.width=320;cv.height=320;d.appendChild(cv);
+  var ctx=cv.getContext('2d');var cx=160,cy=160,R=130;
+  ctx.strokeStyle='#E4E0D6';ctx.beginPath();ctx.arc(cx,cy,R,0,Math.PI*2);ctx.stroke();
+  ctx.strokeStyle='#17262D';ctx.beginPath();ctx.moveTo(cx-R,cy);ctx.lineTo(cx+R,cy);ctx.moveTo(cx,cy-R);ctx.lineTo(cx,cy+R);ctx.stroke();
+  ANG.forEach(function(a){var al=a[0]*Math.PI/180;var x=cx+Math.cos(al)*R,y=cy-Math.sin(al)*R;
+   ctx.fillStyle='#B8471C';ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle='#17697F';ctx.font='13px sans-serif';ctx.fillText(a[4],x+8,y-6);});
+  var note=document.createElement('div');note.className='card';note.style.marginTop='12px';
+  note.innerHTML='<b>Как читать:</b> синус — это высота точки (y), косинус — это координата x. Точка 45° стоит посередине: sin = cos = 0,707.';
+  d.appendChild(note);c.appendChild(d);}
+ else{var d=document.createElement('div');d.innerHTML='<h2>Тест</h2>';var done=0;
+  TEST.forEach(function(t,i){var x=document.createElement('div');x.className='card';
+   x.innerHTML='<div class="q"><b>'+(i+1)+'.</b> '+t.q+'</div><div class="opts"></div><div class="fb"></div>';
+   var opts=x.querySelector('.opts'),fb=x.querySelector('.fb');
+   t.opts.forEach(function(o,j){var b=document.createElement('button');b.textContent=o;b.onclick=function(){var ok=j===t.ans;if(ok)done++;
+    fb.innerHTML=(ok?'<span class="ok">Верно!</span> ':'<span class="bad">Неверно.</span> ')+t.why;fb.classList.add('show');};opts.appendChild(b);});
+   d.appendChild(x);});
+  var sc=document.createElement('div');sc.className='score';sc.style.cssText='font-size:14px;color:#5b6b73;margin-top:10px';sc.innerHTML='Правильно: <b>'+done+'</b> из '+TEST.length;d.appendChild(sc);c.appendChild(d);}
+}
+render();
+</script></body></html>
